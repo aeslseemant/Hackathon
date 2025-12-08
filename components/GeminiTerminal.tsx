@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect, useRef } from 'react';
-import { Send, Cpu } from 'lucide-react';
+import { Cpu, Download } from 'lucide-react';
 import { ChatMessage } from '../types';
 import { sendMessageStreamToAi } from '../services/geminiService';
 import Typewriter from './Typewriter';
@@ -8,7 +9,7 @@ const GeminiTerminal: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     { 
       role: 'model', 
-      text: 'AI CORE ONLINE. WAITING FOR INPUT...', 
+      text: 'AI CORE ONLINE. WAITING FOR INPUT...\n(ADMIN HINT: TYPE "./export_db.sh" TO DOWNLOAD REGISTRATION DATA)', 
       timestamp: new Date().toLocaleTimeString() 
     }
   ]);
@@ -21,6 +22,58 @@ const GeminiTerminal: React.FC = () => {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
   }, [messages]);
+
+  const exportDatabase = () => {
+    const storedData = localStorage.getItem('hackathon_registrations');
+    if (!storedData) {
+      return "ERROR: DATABASE_EMPTY. NO REGISTRATIONS FOUND IN LOCAL STORAGE.";
+    }
+
+    try {
+      const registrations = JSON.parse(storedData);
+      if (!Array.isArray(registrations) || registrations.length === 0) {
+         return "ERROR: DATABASE_EMPTY. NO REGISTRATIONS FOUND.";
+      }
+
+      // CSV Header
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "ID,TIMESTAMP,TEAM_NAME,LOCATION,MEMBER_1_NAME,MEMBER_1_EMAIL,MEMBER_2_NAME,MEMBER_2_EMAIL,MEMBER_3_NAME,MEMBER_3_EMAIL,MEMBER_4_NAME,MEMBER_4_EMAIL,MEMBER_5_NAME,MEMBER_5_EMAIL,MEMBER_6_NAME,MEMBER_6_EMAIL,MEMBER_7_NAME,MEMBER_7_EMAIL\n";
+
+      registrations.forEach((reg: any) => {
+        let row = [
+          reg.id,
+          reg.timestamp,
+          `"${(reg.teamName || '').replace(/"/g, '""')}"`,
+          `"${(reg.location || '').replace(/"/g, '""')}"`
+        ];
+        
+        // Add members (max 7)
+        for(let i=0; i<7; i++) {
+           if(reg.members && reg.members[i]) {
+              row.push(`"${(reg.members[i].name || '').replace(/"/g, '""')}"`);
+              row.push(`"${(reg.members[i].email || '').replace(/"/g, '""')}"`);
+           } else {
+              row.push("","");
+           }
+        }
+        csvContent += row.join(",") + "\n";
+      });
+
+      // Trigger Download
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `hackathon_data_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      return `SUCCESS: DATABASE EXPORTED. ${registrations.length} RECORDS DOWNLOADED.`;
+    } catch (e) {
+      console.error(e);
+      return "ERROR: DATA CORRUPTION DETECTED IN LOCAL STORAGE.";
+    }
+  };
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,10 +89,30 @@ const GeminiTerminal: React.FC = () => {
     setInput('');
     setIsStreaming(true);
 
-    // Add user message and a placeholder for model response
+    // Add user message
+    setMessages(prev => [...prev, userMsg]);
+
+    // Check for Admin Commands
+    if (userText.trim() === './export_db.sh') {
+      const result = exportDatabase();
+      setTimeout(() => {
+        setMessages(prev => [
+          ...prev, 
+          {
+            role: 'model',
+            text: result,
+            timestamp: new Date().toLocaleTimeString()
+          }
+        ]);
+        setIsStreaming(false);
+      }, 500);
+      return;
+    }
+
+    // Default AI Response
+    // Add placeholder for model response
     setMessages(prev => [
       ...prev, 
-      userMsg,
       {
         role: 'model',
         text: '',
@@ -52,7 +125,6 @@ const GeminiTerminal: React.FC = () => {
         setMessages(prev => {
           const newHistory = [...prev];
           const lastMsg = newHistory[newHistory.length - 1];
-          // Ensure we are updating the model's message
           if (lastMsg.role === 'model') {
             lastMsg.text += chunk;
           }
@@ -76,14 +148,11 @@ const GeminiTerminal: React.FC = () => {
                 [{msg.timestamp}] {msg.role === 'user' ? 'USR_CMD' : 'SYS_OUT'}
               </span>
               <div className={`p-2 border ${msg.role === 'user' ? 'border-green-700 bg-green-900/10' : 'border-transparent'}`}>
-                 {/* Only use Typewriter for the very first welcome message or if it's static history. 
-                     For the active streaming message, render text directly. */}
                  {msg.role === 'model' && idx === 0 ? (
                     <Typewriter text={msg.text} speed={10} />
                  ) : (
                     <span className="whitespace-pre-wrap leading-relaxed">
                       {msg.text}
-                      {/* Show cursor on the last message if streaming */}
                       {msg.role === 'model' && idx === messages.length - 1 && isStreaming && (
                         <span className="animate-blink inline-block w-2 h-4 bg-green-500 ml-1 align-middle"></span>
                       )}
@@ -101,7 +170,7 @@ const GeminiTerminal: React.FC = () => {
           type="text" 
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={isStreaming ? "PROCESSING DATA STREAM..." : "ENTER QUERY..."}
+          placeholder={isStreaming ? "PROCESSING DATA STREAM..." : "ENTER COMMAND..."}
           disabled={isStreaming}
           className="flex-1 bg-transparent border-none outline-none text-green-300 font-mono placeholder-green-800 focus:ring-0 disabled:opacity-50"
         />

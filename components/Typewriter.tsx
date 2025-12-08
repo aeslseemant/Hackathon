@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+
+import React, { useState, useEffect, useRef } from 'react';
 
 interface TypewriterProps {
   text: string;
@@ -22,6 +23,13 @@ const Typewriter: React.FC<TypewriterProps> = ({
   const [displayedText, setDisplayedText] = useState('');
   const [hasStarted, setHasStarted] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
+  
+  // Use a ref to hold the latest callback so we don't restart the effect when it changes
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   useEffect(() => {
     let timeout: ReturnType<typeof setTimeout>;
@@ -38,7 +46,7 @@ const Typewriter: React.FC<TypewriterProps> = ({
     if (!hasStarted) return;
     
     let index = 0;
-    // Clear previous state if text changes
+    // Clear previous state if text changes (conceptually a new typewriter instance)
     setDisplayedText('');
     setIsComplete(false);
 
@@ -49,12 +57,12 @@ const Typewriter: React.FC<TypewriterProps> = ({
       } else {
         clearInterval(interval);
         setIsComplete(true);
-        if (onComplete) onComplete();
+        if (onCompleteRef.current) onCompleteRef.current();
       }
     }, speed);
 
     return () => clearInterval(interval);
-  }, [hasStarted, text, speed]);
+  }, [hasStarted, text, speed]); // Removed onComplete from dependencies
 
   return (
     <span className={`${className} ${preserveWhitespace ? 'whitespace-pre-wrap' : ''}`}>

@@ -8,9 +8,14 @@ export interface Command {
   isHidden?: boolean;
 }
 
+export interface Tool {
+  name: string;
+  url: string;
+}
+
 export interface ToolCategory {
   role: string;
-  tools: string[];
+  tools: Tool[];
 }
 
 export enum ModalType {

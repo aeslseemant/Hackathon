@@ -1,3 +1,4 @@
+
 import React, { useRef, useEffect, useState } from 'react';
 import Typewriter from './Typewriter';
 
@@ -41,13 +42,18 @@ const TerminalSection: React.FC<TerminalSectionProps> = ({ id, command, children
         {isVisible && (
           <>
             <span className="text-blue-500 select-none">user@aakash:~/hackathon$</span>
-            <Typewriter 
-              text={command} 
-              speed={30} 
-              cursor 
-              className="text-green-300"
-              onComplete={() => setCommandFinished(true)} 
-            />
+            {commandFinished ? (
+              // Render static text once finished to guarantee it never re-types
+              <span className="text-green-300">{command}</span>
+            ) : (
+              <Typewriter 
+                text={command} 
+                speed={30} 
+                cursor 
+                className="text-green-300"
+                onComplete={() => setCommandFinished(true)} 
+              />
+            )}
           </>
         )}
       </div>

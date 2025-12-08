@@ -1,4 +1,8 @@
+
 import React from 'react';
+
+// UPDATED URL provided by user
+export const GOOGLE_SHEETS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby_BNDRxm0BSGTWzT9pfZrZLp09FR-EH655hjNlPphuB2x9vemj2xcgGgqwbZ_o1SJUeg/exec";
 
 export const ASCII_LOGO = `
     _    _    _  __    _    ____  _   _ 
@@ -7,17 +11,17 @@ export const ASCII_LOGO = `
  / ___/ ___ \\| . \\  / ___ \\ ___) |  _  |
 /_/  /_/   \\_\\_|\\_\\/_/   \\_\\____/|_| |_|
                                         
- INNOVATION SPRINT 2025 v2.5.0
+ HACKATHON v1.0.0
  INITIALIZING PROTOCOLS...
 `;
 
 export const TIMELINE_DATA = [
-  { date: 'Dec 10, 2024', event: 'Announcement / Protocols Initiated', status: '[COMPLETE]' },
-  { date: 'Dec 20, 2024', event: 'Team Registration Deadline', status: '[PENDING]' },
-  { date: 'Jan 05, 2025', event: 'Idea Submission / Uplink', status: '[LOCKED]' },
-  { date: 'Jan 15, 2025', event: 'Approval / System Greenlit', status: '[LOCKED]' },
-  { date: 'Jan 30, 2025', event: 'BUILD SPRINT START', status: '[LOCKED]' },
-  { date: 'Feb 02, 2025', event: 'Demo Day / Execution', status: '[LOCKED]' },
+  { date: 'Dec 10, 2025', event: 'Announcement / Protocols Initiated', status: '[COMPLETE]' },
+  { date: 'Dec 20, 2025', event: 'Team Registration Deadline', status: '[PENDING]' },
+  { date: 'Jan 05, 2026', event: 'Idea Submission / Uplink', status: '[LOCKED]' },
+  { date: 'Jan 15, 2026', event: 'Approval / System Greenlit', status: '[LOCKED]' },
+  { date: 'Jan 30, 2026', event: 'BUILD SPRINT START', status: '[LOCKED]' },
+  { date: 'Feb 02, 2026', event: 'Demo Day / Execution', status: '[LOCKED]' },
 ];
 
 export const PRIZES_DATA = [
@@ -32,8 +36,8 @@ export const RULES_TEXT = `
 > DECRYPTION KEY: **********
 
 [1] TEAM STRUCTURE
-    - Minimum: 2 Units
-    - Maximum: 7 Units
+    - Minimum: 2 members
+    - Maximum: 7 members
     - Requirement: Full-time employees only. No external contractors.
 
 [2] TOOL USAGE
@@ -44,7 +48,7 @@ export const RULES_TEXT = `
 [3] DELIVERABLES
     - Working Prototype (v0.1 minimum)
     - Source Code Repository Access
-    - 5-Minute Pitch / Demo
+    - 15-Minute Pitch / Demo
 
 [4] JUDGING ALGORITHM
     - Product Utility ...... 20%
@@ -56,19 +60,39 @@ export const RULES_TEXT = `
 
 export const TOOLS_DATA = [
   {
-    role: "PRODUCT_MANAGERS",
-    tools: ["Perplexity AI", "ChatGPT 4o", "Claude 3.5 Sonnet", "Jira AI"]
+    role: "PRODUCT",
+    tools: [
+      { name: "Perplexity AI", url: "https://perplexity.ai" },
+      { name: "ChatGPT 4o", url: "https://chatgpt.com" },
+      { name: "Claude 3.5 Sonnet", url: "https://anthropic.com/claude" },
+      { name: "Jira AI", url: "https://atlassian.com/software/jira/ai" }
+    ]
   },
   {
-    role: "DESIGN_UNITS",
-    tools: ["Readdy", "Magic Patterns", "Aura.build", "Midjourney v6"]
+    role: "DESIGN",
+    tools: [
+      { name: "Readdy", url: "https://readdy.ai" },
+      { name: "Magic Patterns", url: "https://magicpatterns.com" },
+      { name: "Aura.build", url: "https://aura.build" },
+      { name: "Midjourney v6", url: "https://midjourney.com" }
+    ]
   },
   {
-    role: "DEVELOPERS",
-    tools: ["Antigravity", "Cursor IDE", "GitHub Copilot", "Cubic.dev"]
+    role: "DEVELOPMENT",
+    tools: [
+      { name: "Antigravity", url: "https://labs.google/antigravity" },
+      { name: "Cursor IDE", url: "https://cursor.com" },
+      { name: "GitHub Copilot", url: "https://github.com/features/copilot" },
+      { name: "Cubic.dev", url: "https://cubic.dev" }
+    ]
   },
   {
-    role: "QA_ENGINEERS",
-    tools: ["qa.tech", "AutoTest Gen", "Selenium AI", "Testim"]
+    role: "QA",
+    tools: [
+      { name: "qa.tech", url: "https://qa.tech" },
+      { name: "AutoTest Gen", url: "https://algoqa.com" },
+      { name: "Selenium AI", url: "https://selenium.dev" },
+      { name: "Testim", url: "https://testim.io" }
+    ]
   }
 ];

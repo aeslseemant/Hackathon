@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef } from 'react';
 
 const MatrixRain: React.FC = () => {
@@ -15,10 +16,12 @@ const MatrixRain: React.FC = () => {
     canvas.width = width;
     canvas.height = height;
 
-    const columns = Math.floor(width / 20);
-    const drops: number[] = new Array(columns).fill(1);
+    const fontSize = 14;
+    const columns = Math.floor(width / fontSize);
+    // Initialize drops at random vertical positions to stagger the start
+    const drops: number[] = new Array(columns).fill(0).map(() => Math.floor(Math.random() * -50));
     
-    const chars = "0123456789ABCDEF$$$___...---";
+    const chars = "AAKASH|HACKATHON|2026|"; // Added underscores for spacing between repeats
 
     const draw = () => {
       // Semi-transparent black to create trail effect
@@ -26,13 +29,18 @@ const MatrixRain: React.FC = () => {
       ctx.fillRect(0, 0, width, height);
 
       ctx.fillStyle = '#0F0'; // Neon Green
-      ctx.font = '15px monospace';
+      ctx.font = `${fontSize}px monospace`;
 
       for (let i = 0; i < drops.length; i++) {
-        const text = chars[Math.floor(Math.random() * chars.length)];
-        ctx.fillText(text, i * 20, drops[i] * 20);
+        // Use modulus to cycle through the string sequentially based on row position
+        // Math.abs handles negative starting positions safely
+        const charIndex = Math.abs(Math.floor(drops[i])) % chars.length;
+        const text = chars[charIndex];
+        
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
 
-        if (drops[i] * 20 > height && Math.random() > 0.975) {
+        // Reset drop to top randomly after it has crossed the screen
+        if (drops[i] * fontSize > height && Math.random() > 0.98) {
           drops[i] = 0;
         }
         drops[i]++;
